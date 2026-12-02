@@ -6,9 +6,10 @@ const handle = require("./handle");
 const { terminals } = require("../terminal");
 
 const port = 3000;
+const host = "0.0.0.0";
 
 module.exports = (id) => {
-  const server = new Server({ port });
+  const server = new Server({ host, port });
   server.on("connection", (socket) => {
     const session = uuid();
     socket.on("message", (message) => {
