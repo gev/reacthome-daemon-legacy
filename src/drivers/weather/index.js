@@ -6,7 +6,7 @@ const { run } = require("../../controllers/service");
 const mac = require("../../mac");
 const { KEY, TIMEOUT, REQUEST_TIMEOUT } = require("./constants");
 
-const instances = new Map();
+const instance = new Map();
 
 const isActive = (id, entry) => instances.get(id) === entry;
 
