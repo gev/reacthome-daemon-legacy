@@ -8,8 +8,6 @@ const { KEY, TIMEOUT, REQUEST_TIMEOUT } = require("./constants");
 
 const instance = new Map();
 
-const isActive = (id, entry) => instances.get(id) === entry;
-
 
 const getWeatherFromProject = () => {
   const { project } = get(mac()) || {};
@@ -25,7 +23,7 @@ const loop = async (id) => {
     return;
   }
   try {
-    console.log(getWeatherFromProject);
+    console.log(getWeatherFromProject());
 
   } catch (e) {
     console.error(e);
