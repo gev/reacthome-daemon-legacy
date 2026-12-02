@@ -24,10 +24,10 @@ const loop = (id) => async () => {
   }
   try {
     const weather = getWeatherFromProject();
+    
+    set(id, {weather_id: weather.weather[0].id, temperature: weather.main.temp});
     console.log (weather.weather[0].id, weather.main.temp);
-
-    // set(id, )
-
+    
   } catch (e) {
     console.error(e);
   }
