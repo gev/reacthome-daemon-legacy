@@ -16,7 +16,7 @@ const getWeatherFromProject = () => {
 }
 
 
-const loop = async (id) => {
+const loop = (id) => async () => {
   const dev = get(id);
   if (!dev) {
     instance.delete(id);
