@@ -2,7 +2,7 @@ const fetch = require("node-fetch");
 const { CronJob } = require("cron");
 const { get, set } = require("../../actions");
 const { ACTION_SCRIPT_RUN, WEATHER } = require("../../constants");
-const { run } = require("../../controllers/service");
+// const { run } = require("../../controllers/service");
 const mac = require("../../mac");
 const { KEY, TIMEOUT, REQUEST_TIMEOUT } = require("./constants");
 
