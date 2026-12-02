@@ -236,6 +236,7 @@ const { RING } = require("../ring/constants");
 const { ip2int, toRelativeHumidity, toKelvin } = require("../util");
 const { char2image } = require("../drivers/display");
 const childProcess = require("child_process");
+const { broadcast } = require("../websocket/peer");
 
 const timers = {};
 const schedules = {};
@@ -641,12 +642,12 @@ const run = (action) => {
           case DEVICE_TYPE_AO_4_DIN: {
             const velocity =
               dev.type === DEVICE_TYPE_DIM_12_LED_RS ||
-                dev.type === DEVICE_TYPE_MIX_H ||
-                dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
-                dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-                dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
-                dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
-                dev.type === DEVICE_TYPE_DIM_8_RS
+              dev.type === DEVICE_TYPE_MIX_H ||
+              dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
+              dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+              dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
+              dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
+              dev.type === DEVICE_TYPE_DIM_8_RS
                 ? DIM_VELOCITY
                 : AO_VELOCITY;
             switch (action.action) {
@@ -866,12 +867,12 @@ const run = (action) => {
                       DIM_FADE,
                       v,
                       dev.type === DEVICE_TYPE_DIM_12_LED_RS ||
-                        dev.type === DEVICE_TYPE_MIX_H ||
-                        dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
-                        dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-                        dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
-                        dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
-                        dev.type === DEVICE_TYPE_DIM_8_RS
+                      dev.type === DEVICE_TYPE_MIX_H ||
+                      dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
+                      dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+                      dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
+                      dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
+                      dev.type === DEVICE_TYPE_DIM_8_RS
                         ? DIM_VELOCITY
                         : AO_VELOCITY,
                     ]),
@@ -1077,8 +1078,8 @@ const run = (action) => {
             const [i2, i1] = Array.isArray(value)
               ? value
               : Array.from(String(value).padStart(2, " "))
-                .slice(-2)
-                .map((i) => char2image[i]);
+                  .slice(-2)
+                  .map((i) => char2image[i]);
             const dev = get(id) || {};
             device.sendRBUS(
               Buffer.from([ACTION_IMAGE, level || dev.level, i2, i1]),
@@ -2166,12 +2167,12 @@ const run = (action) => {
                   DIM_FADE,
                   v,
                   deviceType === DEVICE_TYPE_DIM_12_LED_RS ||
-                    deviceType === DEVICE_TYPE_MIX_H ||
-                    deviceType === DEVICE_TYPE_DIM_12_AC_RS ||
-                    dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-                    deviceType === DEVICE_TYPE_DIM_12_DC_RS ||
-                    deviceType === DEVICE_TYPE_DIM_1_AC_RS ||
-                    deviceType === DEVICE_TYPE_DIM_8_RS
+                  deviceType === DEVICE_TYPE_MIX_H ||
+                  deviceType === DEVICE_TYPE_DIM_12_AC_RS ||
+                  dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+                  deviceType === DEVICE_TYPE_DIM_12_DC_RS ||
+                  deviceType === DEVICE_TYPE_DIM_1_AC_RS ||
+                  deviceType === DEVICE_TYPE_DIM_8_RS
                     ? DIM_VELOCITY
                     : AO_VELOCITY,
                 ]),
@@ -2583,7 +2584,7 @@ const run = (action) => {
         }
         const { min, max } = action;
         const dev = get(id) || {};
-        if (dev.type === DRIVER_TYPE_ES_BROT_02){
+        if (dev.type === DRIVER_TYPE_ES_BROT_02) {
           drivers.run(action);
         } else {
           set(id, { min, max });
@@ -2905,16 +2906,16 @@ const run = (action) => {
         const { temperature } = get(site) || {};
         const make =
           (state, script, mode, enabled, intensity, onIntensity = []) =>
-            () => {
-              set(id, { state, mode });
-              if (!enabled) return;
-              if (script) {
-                run({ type: ACTION_SCRIPT_RUN, id: script });
-              }
-              if (intensity >= 0 && onIntensity[intensity]) {
-                run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
-              }
-            };
+          () => {
+            set(id, { state, mode });
+            if (!enabled) return;
+            if (script) {
+              run({ type: ACTION_SCRIPT_RUN, id: script });
+            }
+            if (intensity >= 0 && onIntensity[intensity]) {
+              run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
+            }
+          };
         const stopCool = make(STOP, onStopCool, mode, cool);
         const stopHeat = make(STOP, onStopHeat, mode, heat);
         const startCool = make(
@@ -3056,16 +3057,16 @@ const run = (action) => {
         const { co2 } = get(site) || {};
         const make =
           (state, script, intensity, onIntensity = []) =>
-            () => {
-              set(id, { state });
-              if (!ventilation) return;
-              if (script) {
-                run({ type: ACTION_SCRIPT_RUN, id: script });
-              }
-              if (intensity >= 0 && onIntensity[intensity]) {
-                run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
-              }
-            };
+          () => {
+            set(id, { state });
+            if (!ventilation) return;
+            if (script) {
+              run({ type: ACTION_SCRIPT_RUN, id: script });
+            }
+            if (intensity >= 0 && onIntensity[intensity]) {
+              run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
+            }
+          };
         const stopVentilation = make(STOP, onStopVentilation);
         const startVentilation = make(
           VENTILATION,
@@ -3252,12 +3253,14 @@ const run = (action) => {
         break;
       }
       case NOTIFY: {
-        notification.broadcastNotification(action);
+        broadcast(action);
+        // notification.broadcastNotification(action);
         drivers.run(action);
         break;
       }
       case RING: {
-        notification.broadcastAction(action);
+        broadcast(action);
+        // notification.broadcastAction(action);
         drivers.run(action);
         break;
       }
@@ -3381,36 +3384,37 @@ const run = (action) => {
             device.sendUDP(buffer, ip);
             break;
           }
-          default: {
-            switch (mode) {
-              case 0b01:
-              case 0b10: {
-                const zone = get(`${id}/stereo/${index}`) || {};
-                source[0] = zone.source || [];
-                break;
+          default:
+            {
+              switch (mode) {
+                case 0b01:
+                case 0b10: {
+                  const zone = get(`${id}/stereo/${index}`) || {};
+                  source[0] = zone.source || [];
+                  break;
+                }
+                case 0b11: {
+                  const zone0 = get(`${id}/mono/${2 * index - 1}`) || {};
+                  source[0] = zone0.source || [];
+                  const zone1 = get(`${id}/mono/${2 * index}`) || {};
+                  source[1] = zone1.source || [];
+                  break;
+                }
               }
-              case 0b11: {
-                const zone0 = get(`${id}/mono/${2 * index - 1}`) || {};
-                source[0] = zone0.source || [];
-                const zone1 = get(`${id}/mono/${2 * index}`) || {};
-                source[1] = zone1.source || [];
-                break;
+              const buffer = Buffer.alloc(41);
+              buffer.writeUInt8(ACTION_LANAMP, 0);
+              buffer.writeUInt8(index, 1);
+              buffer.writeUInt8(mode, 2);
+              for (let i = 0; i < 2; i++) {
+                buffer.writeUInt8(volume[i] || 0, i + 3);
+                for (let j = 0; j < 9; j++) {
+                  const { active, volume } = source[i][j] || {};
+                  buffer.writeUInt8(active || 0, i * 9 + j + 5);
+                  buffer.writeUInt8(volume || 0, i * 9 + j + 5 + 9 * 2);
+                }
               }
+              device.sendUDP(buffer, ip);
             }
-            const buffer = Buffer.alloc(41);
-            buffer.writeUInt8(ACTION_LANAMP, 0);
-            buffer.writeUInt8(index, 1);
-            buffer.writeUInt8(mode, 2);
-            for (let i = 0; i < 2; i++) {
-              buffer.writeUInt8(volume[i] || 0, i + 3);
-              for (let j = 0; j < 9; j++) {
-                const { active, volume } = source[i][j] || {};
-                buffer.writeUInt8(active || 0, i * 9 + j + 5);
-                buffer.writeUInt8(volume || 0, i * 9 + j + 5 + 9 * 2);
-              }
-            }
-            device.sendUDP(buffer, ip);
-          }
             break;
         }
         break;
