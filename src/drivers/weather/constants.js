@@ -1,1 +1,1 @@
-module.exports.TIMEOUT = 600000;
+module.exports.TIMEOUT = 5000;
