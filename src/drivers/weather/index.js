@@ -5,6 +5,7 @@ const { ACTION_SCRIPT_RUN, WEATHER } = require("../../constants");
 // const { run } = require("../../controllers/service");
 const mac = require("../../mac");
 const { KEY, TIMEOUT, REQUEST_TIMEOUT } = require("./constants");
+const { get, set } = require("../../../actions");
 
 const instance = new Map();
 
@@ -23,7 +24,10 @@ const loop = (id) => async () => {
     return;
   }
   try {
-    console.log(getWeatherFromProject());
+    const weather = getWeatherFromProject();
+    console.log (weather.weather[0].id, weather.main.temp);
+
+    // set(id, )
 
   } catch (e) {
     console.error(e);
