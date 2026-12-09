@@ -12,7 +12,7 @@ module.exports.send = (session, message) => {
 module.exports.broadcast = (message, ignore) => {
   for (const [session, peer] of peers.entries()) {
     if (session !== ignore) {
-      console.log("sent to", session, message)
+      console.log("sent to", session, message.type)
       peer.send(message);
     }
   }
