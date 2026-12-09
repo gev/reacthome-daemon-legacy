@@ -87,7 +87,7 @@ module.exports = (session, message, id) => {
         break;
       }
       case ACK: {
-        console.log("receive from", session);
+        console.log("receive from", session, action);
         onAck(action, session);
         break;
       }
