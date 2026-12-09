@@ -1,8 +1,7 @@
 const sip = require('sip');
 const calls = require('./calls');
 const janus = require('../janus');
-const { broadcast } = require('../websocket/peer');
-const { BYE, HANGUP, CANCEL } = require('./constants');
+const { BYE, HANGUP } = require('./constants');
 
 module.exports = ({ call_id }, session) => {
   if (calls.has(call_id)) {
@@ -19,7 +18,6 @@ module.exports = ({ call_id }, session) => {
       }
     };
     sip.send(rq);
-    broadcast({ id, type: BYE, session_id, handle_id, call_id }, session);
     janus.send(session_id, handle_id, { request: HANGUP })
     calls.delete(call_id);
   }

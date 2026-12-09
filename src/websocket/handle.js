@@ -87,19 +87,13 @@ module.exports = (session, message, id) => {
         break;
       }
       case ACK: {
-        if (action.call_id) {
-          onAck(action, session);
-        } else {
-          broadcast(action, session);
-        }
+        onAck(action, session);
+        broadcast(action, session);
         break;
       }
       case BYE: {
-        if (action.call_id) {
-          onBye(action, session);
-        } else {
-          broadcast(action, session);
-        }
+        onBye(action, session);
+        broadcast(action, session);
         break;
       }
       case INFO: {
