@@ -3,13 +3,13 @@ const sip = require('sip');
 const SDP = require('sdp-transform');
 const uuid = require('uuid').v4;
 const janus = require('../janus');
-const { BYE } = require('../sip/constants');
+const { ACK } = require('../sip/constants');
 const { GENERATE } = require('../janus/constants');
 const { broadcast } = require('../websocket/peer');
 const calls = require('./calls');
 
 module.exports = ({ session_id, handle_id, call_id, jsep }, session) => {
-  broadcast({ type: BYE, session_id, handle_id, call_id }, session);
+  broadcast({ type: ACK, session_id, handle_id, call_id }, session);
   janus.send(session_id, handle_id, { request: GENERATE }, jsep, ({ plugindata }) => {
     if (!plugindata) return;
     if (calls.has(call_id)) {
