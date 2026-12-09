@@ -88,12 +88,10 @@ module.exports = (session, message, id) => {
       }
       case ACK: {
         onAck(action, session);
-        broadcast(action, session);
         break;
       }
       case BYE: {
         onBye(action, session);
-        broadcast(action, session);
         break;
       }
       case INFO: {
