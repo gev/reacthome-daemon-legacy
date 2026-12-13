@@ -2916,12 +2916,13 @@ const run = (action) => {
         const { temperature } = get(site) || {};
         const actual_cool_intensity = calcActualIntensity(cool_intensity, temperature - setpoint, onCoolIntensity.length, min_delta, max_delta);
         const actual_heat_intensity = calcActualIntensity(heat_intensity, setpoint - temperature, onHeatIntensity.length, min_delta, max_delta);
+        set(id, { actual_cool_intensity, actual_heat_intensity });
         console.log("on temp");
-        console.log({actual_cool_intensity, actual_heat_intensity});
+        console.log({ actual_cool_intensity, actual_heat_intensity });
         const makeStop =
           (script, mode, enabled) =>
             () => {
-              set(id, { state: STOP, mode, actual_cool_intensity, actual_heat_intensity });
+              set(id, { state: STOP, mode });
               if (!enabled) return;
               if (script) {
                 run({ type: ACTION_SCRIPT_RUN, id: script });
@@ -2930,7 +2931,7 @@ const run = (action) => {
         const makeStart =
           (state, script, mode, enabled, onIntensity = [], actual_intensity) =>
             () => {
-              set(id, { state, mode, actual_cool_intensity, actual_heat_intensity });
+              set(id, { state, mode });
               if (!enabled) return;
               if (script) {
                 run({ type: ACTION_SCRIPT_RUN, id: script });
@@ -3079,11 +3080,12 @@ const run = (action) => {
         const { setpoint, site, min_delta, max_delta } = get(id) || {};
         const { co2 } = get(site) || {};
         const actual_ventilation_intensity = calcActualIntensity(ventilation_intensity, co2 - setpoint, onVentilationIntensity.length, min_delta, max_delta)
-        console.log("on co2", {actual_ventilation_intensity});
+        set(id, { actual_ventilation_intensity });
+        console.log("on co2", { actual_ventilation_intensity });
         const makeStop =
           (script) =>
             () => {
-              set(id, { state: STOP, actual_ventilation_intensity });
+              set(id, { state: STOP });
               if (!ventilation) return;
               if (script) {
                 run({ type: ACTION_SCRIPT_RUN, id: script });
@@ -3092,7 +3094,7 @@ const run = (action) => {
         const makeStart =
           (state, script, onIntensity = []) =>
             () => {
-              set(id, { state, actual_ventilation_intensity });
+              set(id, { state });
               if (!ventilation) return;
               if (script) {
                 run({ type: ACTION_SCRIPT_RUN, id: script });
