@@ -2624,7 +2624,7 @@ const renderSmartTop = (id) => {
             case 2: {
               printf(
                 id,
-                cool_intensity,
+                cool_intensity || "A",
                 0,
                 1999,
                 0,
@@ -2677,7 +2677,7 @@ const renderSmartTop = (id) => {
             case 2: {
               printf(
                 id,
-                heat_intensity,
+                heat_intensity || "A",
                 0,
                 1999,
                 0,
@@ -2759,7 +2759,7 @@ const renderSmartTop = (id) => {
             case 2: {
               printf(
                 id,
-                ventilation_intensity,
+                ventilation_intensity || "A",
                 0,
                 1999,
                 0,
@@ -2880,7 +2880,7 @@ const maxCoolIntensity = (thermostat = []) => {
   let max = 0;
   for (const id of thermostat) {
     const { onCoolIntensity = [] } = get(id) || {};
-    max = Math.max(max, onCoolIntensity.length - 1);
+    max = Math.max(max, onCoolIntensity.length);
   }
   return max;
 };
@@ -2889,7 +2889,7 @@ const maxHeatIntensity = (thermostat = []) => {
   let max = 0;
   for (const id of thermostat) {
     const { onHeatIntensity = [] } = get(id) || {};
-    max = Math.max(max, onHeatIntensity.length - 1);
+    max = Math.max(max, onHeatIntensity.length);
   }
   return max;
 };
@@ -2898,7 +2898,7 @@ const maxVentilationIntensity = (co2_stat = []) => {
   let max = 0;
   for (const id of co2_stat) {
     const { onVentilationIntensity = [] } = get(id) || {};
-    max = Math.max(max, onVentilationIntensity.length - 1);
+    max = Math.max(max, onVentilationIntensity.length);
   }
   return max;
 };

@@ -642,12 +642,12 @@ const run = (action) => {
           case DEVICE_TYPE_AO_4_DIN: {
             const velocity =
               dev.type === DEVICE_TYPE_DIM_12_LED_RS ||
-              dev.type === DEVICE_TYPE_MIX_H ||
-              dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
-              dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-              dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
-              dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
-              dev.type === DEVICE_TYPE_DIM_8_RS
+                dev.type === DEVICE_TYPE_MIX_H ||
+                dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
+                dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+                dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
+                dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
+                dev.type === DEVICE_TYPE_DIM_8_RS
                 ? DIM_VELOCITY
                 : AO_VELOCITY;
             switch (action.action) {
@@ -867,12 +867,12 @@ const run = (action) => {
                       DIM_FADE,
                       v,
                       dev.type === DEVICE_TYPE_DIM_12_LED_RS ||
-                      dev.type === DEVICE_TYPE_MIX_H ||
-                      dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
-                      dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-                      dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
-                      dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
-                      dev.type === DEVICE_TYPE_DIM_8_RS
+                        dev.type === DEVICE_TYPE_MIX_H ||
+                        dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
+                        dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+                        dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
+                        dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
+                        dev.type === DEVICE_TYPE_DIM_8_RS
                         ? DIM_VELOCITY
                         : AO_VELOCITY,
                     ]),
@@ -1078,8 +1078,8 @@ const run = (action) => {
             const [i2, i1] = Array.isArray(value)
               ? value
               : Array.from(String(value).padStart(2, " "))
-                  .slice(-2)
-                  .map((i) => char2image[i]);
+                .slice(-2)
+                .map((i) => char2image[i]);
             const dev = get(id) || {};
             device.sendRBUS(
               Buffer.from([ACTION_IMAGE, level || dev.level, i2, i1]),
@@ -1141,6 +1141,7 @@ const run = (action) => {
             const dict = {
               " ": 0b000_00_000_00_000,
               "-": 0b000_00_011_00_000,
+              "A": 0b111_11_111_11_101,
               0: 0b111_11_101_11_111,
               1: 0b001_01_001_01_001,
               2: 0b111_01_111_10_111,
@@ -1219,6 +1220,7 @@ const run = (action) => {
             const dict = {
               " ": 0b000_00_000_00_000,
               "-": 0b000_00_011_00_000,
+              "A": 0b111_11_111_11_101,
               0: 0b111_11_101_11_111,
               1: 0b001_01_001_01_001,
               2: 0b111_01_111_10_111,
@@ -1297,6 +1299,7 @@ const run = (action) => {
             const dict = {
               " ": 0b0_00_0_00_0,
               "-": 0b0_00_1_00_0,
+              "A": 0b1_11_1_11_0,
               0: 0b1_11_0_11_1,
               1: 0b0_01_0_01_0,
               2: 0b1_01_1_10_1,
@@ -2167,12 +2170,12 @@ const run = (action) => {
                   DIM_FADE,
                   v,
                   deviceType === DEVICE_TYPE_DIM_12_LED_RS ||
-                  deviceType === DEVICE_TYPE_MIX_H ||
-                  deviceType === DEVICE_TYPE_DIM_12_AC_RS ||
-                  dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-                  deviceType === DEVICE_TYPE_DIM_12_DC_RS ||
-                  deviceType === DEVICE_TYPE_DIM_1_AC_RS ||
-                  deviceType === DEVICE_TYPE_DIM_8_RS
+                    deviceType === DEVICE_TYPE_MIX_H ||
+                    deviceType === DEVICE_TYPE_DIM_12_AC_RS ||
+                    dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+                    deviceType === DEVICE_TYPE_DIM_12_DC_RS ||
+                    deviceType === DEVICE_TYPE_DIM_1_AC_RS ||
+                    deviceType === DEVICE_TYPE_DIM_8_RS
                     ? DIM_VELOCITY
                     : AO_VELOCITY,
                 ]),
@@ -2633,21 +2636,22 @@ const run = (action) => {
           } else {
             const { onCoolIntensity = [] } = get(id) || {};
             if (onCoolIntensity.length > 0) {
-              const cool_intensity = Math.min(onCoolIntensity.length - 1, cool);
-              set(id, { cool_intensity });
+              const cool_intensity = Math.min(onCoolIntensity.length, cool);
+              const actual_cool_intensity = calcActualCoolIntensity(cool_intensity);
+              set(id, { cool_intensity, actual_cool_intensity });
               const dev = get(id) || {};
               if (
                 dev.cool &&
                 dev.state === COOL &&
-                onCoolIntensity[cool_intensity]
+                onCoolIntensity[actual_cool_intensity - 1]
               ) {
                 run({
                   type: ACTION_SCRIPT_RUN,
-                  id: onCoolIntensity[cool_intensity],
+                  id: onCoolIntensity[actual_cool_intensity - 1],
                 });
               }
             } else {
-              set(id, { cool_intensity: 0 });
+              set(id, { cool_intensity: 0, actual_cool_intensity: calcActualCoolIntensity(0) });
             }
           }
         } else if (heat >= 0) {
@@ -2659,21 +2663,22 @@ const run = (action) => {
           } else {
             const { onHeatIntensity = [] } = get(id) || {};
             if (onHeatIntensity.length > 0) {
-              const heat_intensity = Math.min(onHeatIntensity.length - 1, heat);
-              set(id, { heat_intensity });
+              const heat_intensity = Math.min(onHeatIntensity.length, heat);
+              const actual_heat_intencity = calcActualHeatIntensity(heat_intensity);
+              set(id, { heat_intensity, actual_heat_intencity });
               const dev = get(id) || {};
               if (
                 dev.heat &&
                 dev.state === HEAT &&
-                onHeatIntensity[heat_intensity]
+                onHeatIntensity[actual_heat_intencity - 1]
               ) {
                 run({
                   type: ACTION_SCRIPT_RUN,
-                  id: onHeatIntensity[heat_intensity],
+                  id: onHeatIntensity[actual_heat_intencity - 1],
                 });
               }
             } else {
-              set(id, { heat_intensity: 0 });
+              set(id, { heat_intensity: 0, actual_heat_intencity: calcActualHeatIntensity(0) });
             }
           }
         } else if (ventilation >= 0) {
@@ -2686,23 +2691,24 @@ const run = (action) => {
             const { onVentilationIntensity = [] } = get(id) || {};
             if (onVentilationIntensity.length > 0) {
               const ventilation_intensity = Math.min(
-                onVentilationIntensity.length - 1,
+                onVentilationIntensity.length,
                 ventilation,
               );
-              set(id, { ventilation_intensity });
+              const actual_ventilation_intensity = calcActualVentilationIntensity(ventilation_intensity);
+              set(id, { ventilation_intensity, actual_ventilation_intensity });
               const dev = get(id) || {};
               if (
                 dev.ventilation &&
                 dev.state === VENTILATION &&
-                onVentilationIntensity[ventilation_intensity]
+                onVentilationIntensity[actual_ventilation_intensity - 1]
               ) {
                 run({
                   type: ACTION_SCRIPT_RUN,
-                  id: onVentilationIntensity[ventilation_intensity],
+                  id: onVentilationIntensity[actual_ventilation_intensity - 1],
                 });
               }
             } else {
-              set(id, { ventilation_intensity: 0 });
+              set(id, { ventilation_intensity: 0, actual_ventilation_intensity: calcActualVentilationIntensity(0)});
             }
           }
         }
@@ -2906,16 +2912,16 @@ const run = (action) => {
         const { temperature } = get(site) || {};
         const make =
           (state, script, mode, enabled, intensity, onIntensity = []) =>
-          () => {
-            set(id, { state, mode });
-            if (!enabled) return;
-            if (script) {
-              run({ type: ACTION_SCRIPT_RUN, id: script });
-            }
-            if (intensity >= 0 && onIntensity[intensity]) {
-              run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
-            }
-          };
+            () => {
+              set(id, { state, mode });
+              if (!enabled) return;
+              if (script) {
+                run({ type: ACTION_SCRIPT_RUN, id: script });
+              }
+              if (intensity >= 0 && onIntensity[intensity]) {
+                run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
+              }
+            };
         const stopCool = make(STOP, onStopCool, mode, cool);
         const stopHeat = make(STOP, onStopHeat, mode, heat);
         const startCool = make(
@@ -3057,16 +3063,16 @@ const run = (action) => {
         const { co2 } = get(site) || {};
         const make =
           (state, script, intensity, onIntensity = []) =>
-          () => {
-            set(id, { state });
-            if (!ventilation) return;
-            if (script) {
-              run({ type: ACTION_SCRIPT_RUN, id: script });
-            }
-            if (intensity >= 0 && onIntensity[intensity]) {
-              run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
-            }
-          };
+            () => {
+              set(id, { state });
+              if (!ventilation) return;
+              if (script) {
+                run({ type: ACTION_SCRIPT_RUN, id: script });
+              }
+              if (intensity >= 0 && onIntensity[intensity]) {
+                run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
+              }
+            };
         const stopVentilation = make(STOP, onStopVentilation);
         const startVentilation = make(
           VENTILATION,
@@ -3794,5 +3800,15 @@ const compose = (ac = {}, am = 1, bc = {}, bm = 1) => {
     b: blend(ac.b, bc.b),
   };
 };
+
+const calcActualCoolIntensity = (intensity) => {
+  return intensity;
+}
+const calcActualHeatIntensity = (intensity) => {
+  return intensity;
+}
+const calcActualVentilationIntensity = (intensity) => {
+  return intensity;
+}
 
 module.exports.run = run;
