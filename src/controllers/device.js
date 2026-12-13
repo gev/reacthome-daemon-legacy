@@ -2864,7 +2864,7 @@ const printf = (
 const format = (value, min, max, fixed) =>
   typeof value === "number"
     ? Math.max(Math.min(value, max), min).toFixed(fixed)
-    : value;
+    : value || "";
 
 const isWarmFloorOn = (warm_floor = []) => {
   let on = false;
