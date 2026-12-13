@@ -2708,7 +2708,7 @@ const run = (action) => {
                 });
               }
             } else {
-              set(id, { ventilation_intensity: 0, actual_ventilation_intensity: calcActualVentilationIntensity(0)});
+              set(id, { ventilation_intensity: 0, actual_ventilation_intensity: calcActualVentilationIntensity(0) });
             }
           }
         }
@@ -3802,13 +3802,13 @@ const compose = (ac = {}, am = 1, bc = {}, bm = 1) => {
 };
 
 const calcActualCoolIntensity = (intensity) => {
-  return intensity;
+  return intensity > 0 ? intensity : 3;
 }
 const calcActualHeatIntensity = (intensity) => {
-  return intensity;
+  return intensity > 0 ? intensity : 3;
 }
 const calcActualVentilationIntensity = (intensity) => {
-  return intensity;
+  return intensity > 0 ? intensity : 3;
 }
 
 module.exports.run = run;
