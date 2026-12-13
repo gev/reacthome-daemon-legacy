@@ -2644,6 +2644,7 @@ const run = (action) => {
               console.log({actual_cool_intensity});
               set(id, { cool_intensity, actual_cool_intensity });
               const dev = get(id) || {};
+              console.log(dev);
               if (
                 dev.cool &&
                 dev.state === COOL &&
