@@ -3829,7 +3829,7 @@ const compose = (ac = {}, am = 1, bc = {}, bm = 1) => {
 };
 
 const calcActualIntensity = (intensity = 0, delta = 0, max_intensity, min_delta = 0, max_delta = 0) => {
-  console.log({ intensity, value, setpoint, max_intensity, min_delta, max_delta });
+  console.log({ intensity, delta, max_intensity, min_delta, max_delta });
   if (intensity > 0) return intensity;
   if (delta < min_delta) {
     return 1;
