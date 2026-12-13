@@ -2641,6 +2641,7 @@ const run = (action) => {
               const cool_intensity = Math.min(max_intensity, cool);
               console.log("on cool intensity");
               const actual_cool_intensity = calcActualIntensity(cool_intensity, temperature, setpoint, max_intensity, min_delta, max_delta);
+              console.log({actual_cool_intensity});
               set(id, { cool_intensity, actual_cool_intensity });
               const dev = get(id) || {};
               if (
@@ -2669,6 +2670,7 @@ const run = (action) => {
               const heat_intensity = Math.min(max_intensity, heat);
               console.log("on heat intensity")
               const actual_heat_intensity = calcActualIntensity(heat_intensity, temperature, setpoint, max_intensity, min_delta, max_delta);
+              console.log({actual_heat_intensity});
               set(id, { heat_intensity, actual_heat_intensity });
               const dev = get(id) || {};
               if (
@@ -2697,6 +2699,7 @@ const run = (action) => {
               const ventilation_intensity = Math.min(max_intensity, ventilation);
               console.log("on vent intensity")
               const actual_ventilation_intensity = calcActualIntensity(ventilation_intensity, co2, setpoint, max_intensity, min_delta, max_delta);;
+              console.log({actual_ventilation_intensity});
               set(id, { ventilation_intensity, actual_ventilation_intensity });
               const dev = get(id) || {};
               if (
@@ -2925,6 +2928,7 @@ const run = (action) => {
               const max_intensity = onIntensity.length;
               console.log("on start", state);
               const actual_intensity = calcActualIntensity(intensity, temperature, setpoint, max_intensity, min_delta, max_delta);
+              console.log({actual_intensity});
               set(id, { state, mode, [actual_intensity_name]: actual_intensity });
               if (!enabled) return;
               if (script) {
@@ -3090,6 +3094,7 @@ const run = (action) => {
               const max_intensity = onIntensity.length;
               console.log("on start", state);
               const actual_intensity = calcActualIntensity(intensity, co2, setpoint, max_intensity, min_delta, max_delta);
+              console.log({actual_intensity});
               set(id, { state, [actual_intensity_name]: actual_intensity });
               if (!ventilation) return;
               if (script) {
