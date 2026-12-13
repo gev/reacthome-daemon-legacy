@@ -2936,7 +2936,7 @@ const run = (action) => {
               if (script) {
                 run({ type: ACTION_SCRIPT_RUN, id: script });
               }
-              if (onIntensity[actual_intensity]) {
+              if (onIntensity[actual_intensity - 1]) {
                 run({ type: ACTION_SCRIPT_RUN, id: onIntensity[actual_intensity - 1] });
               }
             };
@@ -3099,7 +3099,7 @@ const run = (action) => {
               if (script) {
                 run({ type: ACTION_SCRIPT_RUN, id: script });
               }
-              if (onIntensity[actual_ventilation_intensity]) {
+              if (onIntensity[actual_ventilation_intensity - 1]) {
                 run({ type: ACTION_SCRIPT_RUN, id: onIntensity[actual_ventilation_intensity - 1] });
               }
             };
@@ -3830,9 +3830,10 @@ const compose = (ac = {}, am = 1, bc = {}, bm = 1) => {
   };
 };
 
-const calcActualIntensity = (intensity = 0, delta = 0, max_intensity, min_delta = 0, max_delta = 0) => {
+const calcActualIntensity = (intensity = 0, delta, max_intensity, min_delta = 0, max_delta = 0) => {
   console.log({ intensity, delta, max_intensity, min_delta, max_delta });
   if (intensity > 0) return intensity;
+  if (isNaN(delta)) return intensity;
   if (delta < min_delta) {
     return 1;
   }
