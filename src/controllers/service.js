@@ -225,6 +225,7 @@ const {
   DRIVER_TYPE_HCPC_H2M1C,
   DEVICE_TYPE_MIX_W,
   DEVICE_TYPE_SMART_TOP_A2T,
+  ACTION_WEATHER_TEST,
 } = require("../constants");
 const { NOTIFY } = require("../notification/constants");
 const notification = require("../notification");
@@ -2871,6 +2872,17 @@ const run = (action) => {
             if (script) {
               run({ type: ACTION_SCRIPT_RUN, id: script });
             }
+          }
+        }
+        break;
+      }
+      case ACTION_WEATHER_TEST: {
+        const { id, conditions, script } = action;
+        const driver = get(id);
+        if (driver && driver.condition) {
+          const selected = Array.isArray(conditions) ? conditions : [conditions];
+          if (selected.includes(driver.condition) && script) {
+            run({ type: ACTION_SCRIPT_RUN, id: script });
           }
         }
         break;

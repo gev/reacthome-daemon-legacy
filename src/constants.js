@@ -38,6 +38,13 @@ module.exports.CLOCK = "clock";
 module.exports.SCHEDULE = "schedule";
 module.exports.WEATHER = "weather";
 
+module.exports.CLEAR = "clear";
+module.exports.CLOUDS = "clouds";
+module.exports.DRIZZLE = "drizzle";
+module.exports.RAIN = "rain";
+module.exports.SNOW = "snow";
+module.exports.THUNDERSTORM = "thunderstorm";
+
 module.exports.DO = "do";
 module.exports.DI = "di";
 module.exports.AO = "ao";
@@ -199,6 +206,7 @@ module.exports.ACTION_CLOCK_STOP = "ACTION_CLOCK_STOP";
 module.exports.ACTION_CLOCK_TEST = "ACTION_CLOCK_TEST";
 module.exports.ACTION_NIGHT_TEST = "ACTION_NIGHT_TEST";
 module.exports.ACTION_DAY_TEST = "ACTION_DAY_TEST";
+module.exports.ACTION_WEATHER_TEST = "ACTION_WEATHER_TEST";
 module.exports.ACTION_DOPPLER_HANDLE = "ACTION_DOPPLER_HANDLE";
 module.exports.ACTION_THERMOSTAT_HANDLE = "ACTION_THERMOSTAT_HANDLE";
 module.exports.ACTION_HYGROSTAT_HANDLE = "ACTION_HYGROSTAT_HANDLE";
