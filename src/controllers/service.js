@@ -2669,12 +2669,9 @@ const run = (action) => {
             if (onCoolIntensity.length > 0) {
               const max_intensity = onCoolIntensity.length;
               const cool_intensity = Math.min(max_intensity, cool);
-              console.log("on cool intensity");
               const actual_cool_intensity = calcActualIntensity(cool_intensity, temperature - setpoint, max_intensity, min_delta, max_delta);
-              console.log({ actual_cool_intensity });
               set(id, { cool_intensity, actual_cool_intensity });
               const dev = get(id) || {};
-              console.log(dev);
               if (
                 dev.cool &&
                 dev.state === COOL &&
@@ -2699,9 +2696,7 @@ const run = (action) => {
             if (onHeatIntensity.length > 0) {
               const max_intensity = onHeatIntensity.length;
               const heat_intensity = Math.min(max_intensity, heat);
-              console.log("on heat intensity")
               const actual_heat_intensity = calcActualIntensity(heat_intensity, setpoint - temperature, max_intensity, min_delta, max_delta);
-              console.log({ actual_heat_intensity });
               set(id, { heat_intensity, actual_heat_intensity });
               const dev = get(id) || {};
               if (
@@ -2728,9 +2723,7 @@ const run = (action) => {
             if (onVentilationIntensity.length > 0) {
               const max_intensity = onVentilationIntensity.length;
               const ventilation_intensity = Math.min(max_intensity, ventilation);
-              console.log("on vent intensity")
-              const actual_ventilation_intensity = calcActualIntensity(ventilation_intensity, co2 - setpoint, max_intensity, min_delta, max_delta);;
-              console.log({ actual_ventilation_intensity });
+              const actual_ventilation_intensity = calcActualIntensity(ventilation_intensity, co2 - setpoint, max_intensity, min_delta, max_delta);
               set(id, { ventilation_intensity, actual_ventilation_intensity });
               const dev = get(id) || {};
               if (
@@ -2947,8 +2940,6 @@ const run = (action) => {
         const actual_cool_intensity = calcActualIntensity(cool_intensity, temperature - setpoint, onCoolIntensity.length, min_delta, max_delta);
         const actual_heat_intensity = calcActualIntensity(heat_intensity, setpoint - temperature, onHeatIntensity.length, min_delta, max_delta);
         set(id, { actual_cool_intensity, actual_heat_intensity });
-        console.log("on temp");
-        console.log({ actual_cool_intensity, actual_heat_intensity });
         const makeStop =
           (script, mode, enabled) =>
             () => {
@@ -3111,7 +3102,6 @@ const run = (action) => {
         const { co2 } = get(site) || {};
         const actual_ventilation_intensity = calcActualIntensity(ventilation_intensity, co2 - setpoint, onVentilationIntensity.length, min_delta, max_delta)
         set(id, { actual_ventilation_intensity });
-        console.log("on co2", { actual_ventilation_intensity });
         const makeStop =
           (script) =>
             () => {
@@ -3861,7 +3851,6 @@ const compose = (ac = {}, am = 1, bc = {}, bm = 1) => {
 };
 
 const calcActualIntensity = (intensity = 0, delta, max_intensity, min_delta = 0, max_delta = 0) => {
-  console.log({ intensity, delta, max_intensity, min_delta, max_delta });
   if (intensity > 0) return intensity;
   if (isNaN(delta)) return intensity;
   if (delta < min_delta) {
