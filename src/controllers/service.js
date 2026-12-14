@@ -642,12 +642,12 @@ const run = (action) => {
           case DEVICE_TYPE_AO_4_DIN: {
             const velocity =
               dev.type === DEVICE_TYPE_DIM_12_LED_RS ||
-              dev.type === DEVICE_TYPE_MIX_H ||
-              dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
-              dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-              dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
-              dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
-              dev.type === DEVICE_TYPE_DIM_8_RS
+                dev.type === DEVICE_TYPE_MIX_H ||
+                dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
+                dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+                dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
+                dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
+                dev.type === DEVICE_TYPE_DIM_8_RS
                 ? DIM_VELOCITY
                 : AO_VELOCITY;
             switch (action.action) {
@@ -867,12 +867,12 @@ const run = (action) => {
                       DIM_FADE,
                       v,
                       dev.type === DEVICE_TYPE_DIM_12_LED_RS ||
-                      dev.type === DEVICE_TYPE_MIX_H ||
-                      dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
-                      dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-                      dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
-                      dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
-                      dev.type === DEVICE_TYPE_DIM_8_RS
+                        dev.type === DEVICE_TYPE_MIX_H ||
+                        dev.type === DEVICE_TYPE_DIM_12_AC_RS ||
+                        dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+                        dev.type === DEVICE_TYPE_DIM_12_DC_RS ||
+                        dev.type === DEVICE_TYPE_DIM_1_AC_RS ||
+                        dev.type === DEVICE_TYPE_DIM_8_RS
                         ? DIM_VELOCITY
                         : AO_VELOCITY,
                     ]),
@@ -1078,8 +1078,8 @@ const run = (action) => {
             const [i2, i1] = Array.isArray(value)
               ? value
               : Array.from(String(value).padStart(2, " "))
-                  .slice(-2)
-                  .map((i) => char2image[i]);
+                .slice(-2)
+                .map((i) => char2image[i]);
             const dev = get(id) || {};
             device.sendRBUS(
               Buffer.from([ACTION_IMAGE, level || dev.level, i2, i1]),
@@ -1141,6 +1141,7 @@ const run = (action) => {
             const dict = {
               " ": 0b000_00_000_00_000,
               "-": 0b000_00_011_00_000,
+              "A": 0b111_11_111_11_101,
               0: 0b111_11_101_11_111,
               1: 0b001_01_001_01_001,
               2: 0b111_01_111_10_111,
@@ -1219,6 +1220,7 @@ const run = (action) => {
             const dict = {
               " ": 0b000_00_000_00_000,
               "-": 0b000_00_011_00_000,
+              "A": 0b111_11_111_11_101,
               0: 0b111_11_101_11_111,
               1: 0b001_01_001_01_001,
               2: 0b111_01_111_10_111,
@@ -1297,6 +1299,7 @@ const run = (action) => {
             const dict = {
               " ": 0b0_00_0_00_0,
               "-": 0b0_00_1_00_0,
+              "A": 0b1_11_1_11_0,
               0: 0b1_11_0_11_1,
               1: 0b0_01_0_01_0,
               2: 0b1_01_1_10_1,
@@ -2167,12 +2170,12 @@ const run = (action) => {
                   DIM_FADE,
                   v,
                   deviceType === DEVICE_TYPE_DIM_12_LED_RS ||
-                  deviceType === DEVICE_TYPE_MIX_H ||
-                  deviceType === DEVICE_TYPE_DIM_12_AC_RS ||
-                  dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
-                  deviceType === DEVICE_TYPE_DIM_12_DC_RS ||
-                  deviceType === DEVICE_TYPE_DIM_1_AC_RS ||
-                  deviceType === DEVICE_TYPE_DIM_8_RS
+                    deviceType === DEVICE_TYPE_MIX_H ||
+                    deviceType === DEVICE_TYPE_DIM_12_AC_RS ||
+                    dev.type === DEVICE_TYPE_DIM_12_MOSFET_AC_RS ||
+                    deviceType === DEVICE_TYPE_DIM_12_DC_RS ||
+                    deviceType === DEVICE_TYPE_DIM_1_AC_RS ||
+                    deviceType === DEVICE_TYPE_DIM_8_RS
                     ? DIM_VELOCITY
                     : AO_VELOCITY,
                 ]),
@@ -2529,6 +2532,11 @@ const run = (action) => {
             const { thermostat = [] } = dev;
             for (const t of thermostat) {
               set(t, { setpoint });
+              run({
+                ...get(t),
+                type: ACTION_THERMOSTAT_HANDLE,
+                id: t
+              });
             }
             set(id, { setpoint });
           } else if (
@@ -2548,6 +2556,11 @@ const run = (action) => {
           } else {
             if (setpoint > 40) setpoint = 40;
             set(id, { setpoint });
+            run({
+              ...get(id),
+              type: ACTION_THERMOSTAT_HANDLE,
+              id
+            });
           }
         } else if (isHumidity) {
           if (setpoint < 10) setpoint = 10;
@@ -2556,9 +2569,19 @@ const run = (action) => {
             const { hygrostat = [] } = dev;
             for (const t of hygrostat) {
               set(t, { setpoint });
+              run({
+                ...get(t),
+                type: ACTION_HYGROSTAT_HANDLE,
+                id: t
+              });
             }
           } else {
             set(id, { setpoint });
+            run({
+              ...get(id),
+              type: ACTION_HYGROSTAT_HANDLE,
+              id
+            });
           }
         } else if (isCo2) {
           if (setpoint < 200) setpoint = 200;
@@ -2567,9 +2590,19 @@ const run = (action) => {
             const { co2_stat = [] } = dev;
             for (const t of co2_stat) {
               set(t, { setpoint });
+              run({
+                ...get(t),
+                type: ACTION_CO2_STAT_HANDLE,
+                id: t
+              });
             }
           } else {
             set(id, { setpoint });
+            run({
+              ...get(id),
+              type: ACTION_CO2_STAT_HANDLE,
+              id
+            });
           }
         }
         break;
@@ -2631,23 +2664,24 @@ const run = (action) => {
               run({ type: ACTION_INTENSITY, id, cool });
             }
           } else {
-            const { onCoolIntensity = [] } = get(id) || {};
+            const { onCoolIntensity = [], min_delta = 0, max_delta = 0, setpoint, site } = get(id) || {};
+            const { temperature } = get(site) || {};
             if (onCoolIntensity.length > 0) {
-              const cool_intensity = Math.min(onCoolIntensity.length - 1, cool);
-              set(id, { cool_intensity });
+              const max_intensity = onCoolIntensity.length;
+              const cool_intensity = Math.min(max_intensity, cool);
+              const actual_cool_intensity = calcActualIntensity(cool_intensity, temperature - setpoint, max_intensity, min_delta, max_delta);
+              set(id, { cool_intensity, actual_cool_intensity });
               const dev = get(id) || {};
               if (
                 dev.cool &&
                 dev.state === COOL &&
-                onCoolIntensity[cool_intensity]
+                onCoolIntensity[actual_cool_intensity - 1]
               ) {
                 run({
                   type: ACTION_SCRIPT_RUN,
-                  id: onCoolIntensity[cool_intensity],
+                  id: onCoolIntensity[actual_cool_intensity - 1],
                 });
               }
-            } else {
-              set(id, { cool_intensity: 0 });
             }
           }
         } else if (heat >= 0) {
@@ -2657,23 +2691,24 @@ const run = (action) => {
               run({ type: ACTION_INTENSITY, id, heat });
             }
           } else {
-            const { onHeatIntensity = [] } = get(id) || {};
+            const { onHeatIntensity = [], min_delta = 0, max_delta = 0, setpoint, site } = get(id) || {};
+            const { temperature } = get(site) || {};
             if (onHeatIntensity.length > 0) {
-              const heat_intensity = Math.min(onHeatIntensity.length - 1, heat);
-              set(id, { heat_intensity });
+              const max_intensity = onHeatIntensity.length;
+              const heat_intensity = Math.min(max_intensity, heat);
+              const actual_heat_intensity = calcActualIntensity(heat_intensity, setpoint - temperature, max_intensity, min_delta, max_delta);
+              set(id, { heat_intensity, actual_heat_intensity });
               const dev = get(id) || {};
               if (
                 dev.heat &&
                 dev.state === HEAT &&
-                onHeatIntensity[heat_intensity]
+                onHeatIntensity[actual_heat_intensity - 1]
               ) {
                 run({
                   type: ACTION_SCRIPT_RUN,
-                  id: onHeatIntensity[heat_intensity],
+                  id: onHeatIntensity[actual_heat_intensity - 1],
                 });
               }
-            } else {
-              set(id, { heat_intensity: 0 });
             }
           }
         } else if (ventilation >= 0) {
@@ -2683,26 +2718,24 @@ const run = (action) => {
               run({ type: ACTION_INTENSITY, id, ventilation });
             }
           } else {
-            const { onVentilationIntensity = [] } = get(id) || {};
+            const { onVentilationIntensity = [], min_delta = 0, max_delta = 0, setpoint, site } = get(id) || {};
+            const { co2 } = get(site) || {};
             if (onVentilationIntensity.length > 0) {
-              const ventilation_intensity = Math.min(
-                onVentilationIntensity.length - 1,
-                ventilation,
-              );
-              set(id, { ventilation_intensity });
+              const max_intensity = onVentilationIntensity.length;
+              const ventilation_intensity = Math.min(max_intensity, ventilation);
+              const actual_ventilation_intensity = calcActualIntensity(ventilation_intensity, co2 - setpoint, max_intensity, min_delta, max_delta);
+              set(id, { ventilation_intensity, actual_ventilation_intensity });
               const dev = get(id) || {};
               if (
                 dev.ventilation &&
                 dev.state === VENTILATION &&
-                onVentilationIntensity[ventilation_intensity]
+                onVentilationIntensity[actual_ventilation_intensity - 1]
               ) {
                 run({
                   type: ACTION_SCRIPT_RUN,
-                  id: onVentilationIntensity[ventilation_intensity],
+                  id: onVentilationIntensity[actual_ventilation_intensity - 1],
                 });
               }
-            } else {
-              set(id, { ventilation_intensity: 0 });
             }
           }
         }
@@ -2899,40 +2932,52 @@ const run = (action) => {
           onStartCool,
           onStopHeat,
           onStopCool,
-          onCoolIntensity,
-          onHeatIntensity,
+          onCoolIntensity = [],
+          onHeatIntensity = [],
         } = action;
-        const { setpoint, mode, site } = get(id) || {};
+        const { setpoint, mode, site, min_delta, max_delta } = get(id) || {};
         const { temperature } = get(site) || {};
-        const make =
-          (state, script, mode, enabled, intensity, onIntensity = []) =>
-          () => {
-            set(id, { state, mode });
-            if (!enabled) return;
-            if (script) {
-              run({ type: ACTION_SCRIPT_RUN, id: script });
-            }
-            if (intensity >= 0 && onIntensity[intensity]) {
-              run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
-            }
-          };
-        const stopCool = make(STOP, onStopCool, mode, cool);
-        const stopHeat = make(STOP, onStopHeat, mode, heat);
-        const startCool = make(
+        const actual_cool_intensity = calcActualIntensity(cool_intensity, temperature - setpoint, onCoolIntensity.length, min_delta, max_delta);
+        const actual_heat_intensity = calcActualIntensity(heat_intensity, setpoint - temperature, onHeatIntensity.length, min_delta, max_delta);
+        set(id, { actual_cool_intensity, actual_heat_intensity });
+        const makeStop =
+          (script, mode, enabled) =>
+            () => {
+              set(id, { state: STOP, mode });
+              if (!enabled) return;
+              if (script) {
+                run({ type: ACTION_SCRIPT_RUN, id: script });
+              }
+            };
+        const makeStart =
+          (state, script, mode, enabled, onIntensity = [], actual_intensity) =>
+            () => {
+              set(id, { state, mode });
+              if (!enabled) return;
+              if (script) {
+                run({ type: ACTION_SCRIPT_RUN, id: script });
+              }
+              if (onIntensity[actual_intensity - 1]) {
+                run({ type: ACTION_SCRIPT_RUN, id: onIntensity[actual_intensity - 1] });
+              }
+            };
+        const stopCool = makeStop(onStopCool, mode, cool);
+        const stopHeat = makeStop(onStopHeat, mode, heat);
+        const startCool = makeStart(
           COOL,
           onStartCool,
           COOL,
           cool,
-          cool_intensity,
           onCoolIntensity,
+          actual_cool_intensity,
         );
-        const startHeat = make(
+        const startHeat = makeStart(
           HEAT,
           onStartHeat,
           HEAT,
           heat,
-          heat_intensity,
           onHeatIntensity,
+          actual_heat_intensity,
         );
         switch (mode) {
           case HEAT: {
@@ -3051,27 +3096,37 @@ const run = (action) => {
           ventilation_intensity,
           onStartVentilation,
           onStopVentilation,
-          onVentilationIntensity,
+          onVentilationIntensity = [],
         } = action;
-        const { setpoint, site } = get(id) || {};
+        const { setpoint, site, min_delta, max_delta } = get(id) || {};
         const { co2 } = get(site) || {};
-        const make =
-          (state, script, intensity, onIntensity = []) =>
-          () => {
-            set(id, { state });
-            if (!ventilation) return;
-            if (script) {
-              run({ type: ACTION_SCRIPT_RUN, id: script });
-            }
-            if (intensity >= 0 && onIntensity[intensity]) {
-              run({ type: ACTION_SCRIPT_RUN, id: onIntensity[intensity] });
-            }
-          };
-        const stopVentilation = make(STOP, onStopVentilation);
-        const startVentilation = make(
+        const actual_ventilation_intensity = calcActualIntensity(ventilation_intensity, co2 - setpoint, onVentilationIntensity.length, min_delta, max_delta)
+        set(id, { actual_ventilation_intensity });
+        const makeStop =
+          (script) =>
+            () => {
+              set(id, { state: STOP });
+              if (!ventilation) return;
+              if (script) {
+                run({ type: ACTION_SCRIPT_RUN, id: script });
+              }
+            };
+        const makeStart =
+          (state, script, onIntensity = []) =>
+            () => {
+              set(id, { state });
+              if (!ventilation) return;
+              if (script) {
+                run({ type: ACTION_SCRIPT_RUN, id: script });
+              }
+              if (onIntensity[actual_ventilation_intensity - 1]) {
+                run({ type: ACTION_SCRIPT_RUN, id: onIntensity[actual_ventilation_intensity - 1] });
+              }
+            };
+        const stopVentilation = makeStop(onStopVentilation);
+        const startVentilation = makeStart(
           VENTILATION,
           onStartVentilation,
-          ventilation_intensity,
           onVentilationIntensity,
         );
         if (co2 > setpoint - -hysteresis) {
@@ -3794,5 +3849,18 @@ const compose = (ac = {}, am = 1, bc = {}, bm = 1) => {
     b: blend(ac.b, bc.b),
   };
 };
+
+const calcActualIntensity = (intensity = 0, delta, max_intensity, min_delta = 0, max_delta = 0) => {
+  if (intensity > 0) return intensity;
+  if (isNaN(delta)) return intensity;
+  if (delta < min_delta) {
+    return 1;
+  }
+  if (delta > max_delta) {
+    return max_intensity;
+  }
+  const scale = (delta - min_delta) / (max_delta - min_delta);
+  return Math.round(1 + scale * (max_intensity - 1));
+}
 
 module.exports.run = run;

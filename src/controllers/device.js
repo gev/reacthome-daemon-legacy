@@ -1178,15 +1178,15 @@ module.exports.manage = () => {
           }
           const dev_id =
             action === ACTION_TEMPERATURE_EXT ||
-            action === ACTION_TEMPERATURE_EXT_OLD
+              action === ACTION_TEMPERATURE_EXT_OLD
               ? Array.from(data)
-                  .slice(7, 15)
-                  .map((i) => i.toString(16).padStart(2, "0"))
-                  .join(":")
+                .slice(7, 15)
+                .map((i) => i.toString(16).padStart(2, "0"))
+                .join(":")
               : data
-                  .slice(7, 15)
-                  .map((i) => `0${i.toString(16)}`.slice(-2))
-                  .join(":");
+                .slice(7, 15)
+                .map((i) => `0${i.toString(16)}`.slice(-2))
+                .join(":");
           const temperature_raw = data.readInt16LE(15) / 100;
           const { temperature_correct = 0 } = get(dev_id) || {};
           const temperature = temperature_raw + temperature_correct;
@@ -2553,6 +2553,7 @@ const renderSmartTop = (id) => {
   const { mode = 0, modes = [], configuring } = dev;
   const image = [...(dev.image || [0, 0, 0, 0, 0, 0, 0, 0])];
   const blink = [...(dev.blink || [0, 0, 0, 0, 0, 0, 0, 0])];
+  let applyAutoIntensity = () => { };
   const current = get(modes[mode % modes.length]) || {};
   switch (dev.type) {
     case DEVICE_TYPE_SMART_TOP_G4D: {
@@ -2560,6 +2561,13 @@ const renderSmartTop = (id) => {
       image[2] &= 0b1111_1100;
       blink[1] &= 0b0000_1111;
       blink[2] &= 0b1111_1100;
+      applyAutoIntensity = (isAuto) => {
+        if (isAuto) {
+          blink[1] |= 0b0000_0111;
+        } else {
+          blink[1] &= 0b1111_1000;
+        }
+      }
       if (current.indicator > 0 && current.indicator <= 4) {
         image[1] |= 1 << (current.indicator + 3);
         if (configuring) {
@@ -2577,6 +2585,15 @@ const renderSmartTop = (id) => {
     case DEVICE_TYPE_SMART_TOP_A4TD_7S: {
       image[1] &= 0b0000_0011;
       blink[1] &= 0b0000_0011;
+      applyAutoIntensity = (isAuto) => {
+        if (isAuto) {
+          blink[0] |= 0b1100_0000;
+          blink[1] |= 0b0000_0001;
+        } else {
+          blink[0] &= 0b0011_1111;
+          blink[1] &= 0b1111_1110;
+        }
+      }
       if (current.indicator > 0 && current.indicator <= 6) {
         image[1] |= 1 << (current.indicator + 1);
         if (configuring) {
@@ -2599,12 +2616,14 @@ const renderSmartTop = (id) => {
     } = get(site) || {};
     switch (current.mode) {
       case "MODE_COOL": {
-        const max = maxCoolIntensity(thermostat);
+        const max_cool_intensity = maxCoolIntensity(thermostat);
         const {
           setpoint = 24,
           cool = true,
-          cool_intensity = 0,
+          cool_intensity,
+          actual_cool_intensity,
         } = get(thermostat[0]) || {};
+        applyAutoIntensity(cool_intensity === 0);
         if (configuring) {
           switch (configuring) {
             case 1: {
@@ -2615,8 +2634,8 @@ const renderSmartTop = (id) => {
                 199.9,
                 1,
                 cool,
-                cool_intensity,
-                max,
+                max_cool_intensity,
+                actual_cool_intensity,
                 image,
               );
               break;
@@ -2624,13 +2643,13 @@ const renderSmartTop = (id) => {
             case 2: {
               printf(
                 id,
-                cool_intensity,
+                cool_intensity || "A",
                 0,
                 1999,
                 0,
                 cool,
-                cool_intensity,
-                max,
+                max_cool_intensity,
+                actual_cool_intensity,
                 image,
               );
               break;
@@ -2644,20 +2663,22 @@ const renderSmartTop = (id) => {
             199.9,
             1,
             cool,
-            cool_intensity,
-            max,
+            max_cool_intensity,
+            actual_cool_intensity,
             image,
           );
         }
         break;
       }
       case "MODE_HEAT": {
-        const max = maxHeatIntensity(thermostat);
+        const max_heat_intensity = maxHeatIntensity(thermostat);
         const {
           setpoint = 24,
           heat = true,
           heat_intensity = 0,
+          actual_heat_intensity,
         } = get(thermostat[0]) || {};
+        applyAutoIntensity(heat_intensity === 0);
         if (configuring) {
           switch (configuring) {
             case 1: {
@@ -2668,8 +2689,8 @@ const renderSmartTop = (id) => {
                 199.9,
                 1,
                 heat,
-                heat_intensity,
-                max,
+                max_heat_intensity,
+                actual_heat_intensity,
                 image,
               );
               break;
@@ -2677,13 +2698,13 @@ const renderSmartTop = (id) => {
             case 2: {
               printf(
                 id,
-                heat_intensity,
+                heat_intensity || "A",
                 0,
                 1999,
                 0,
                 heat,
-                heat_intensity,
-                max,
+                max_heat_intensity,
+                actual_heat_intensity,
                 image,
               );
               break;
@@ -2697,8 +2718,8 @@ const renderSmartTop = (id) => {
             199.9,
             1,
             heat,
-            heat_intensity,
-            max,
+            max_heat_intensity,
+            actual_heat_intensity,
             image,
           );
         }
@@ -2734,12 +2755,14 @@ const renderSmartTop = (id) => {
         break;
       }
       case "MODE_VENTILATION": {
-        const max = maxVentilationIntensity(co2_stat);
+        const max_ventilation_intensity = maxVentilationIntensity(co2_stat);
         const {
           setpoint = 400,
           ventilation = true,
           ventilation_intensity = 0,
+          actual_ventilation_intensity,
         } = get(co2_stat[0]) || {};
+        applyAutoIntensity(ventilation_intensity === 0);
         if (configuring) {
           switch (configuring) {
             case 1: {
@@ -2750,8 +2773,8 @@ const renderSmartTop = (id) => {
                 1999,
                 0,
                 ventilation,
-                ventilation_intensity,
-                max,
+                max_ventilation_intensity,
+                actual_ventilation_intensity,
                 image,
               );
               break;
@@ -2759,13 +2782,13 @@ const renderSmartTop = (id) => {
             case 2: {
               printf(
                 id,
-                ventilation_intensity,
+                ventilation_intensity || "A",
                 0,
                 1999,
                 0,
                 ventilation,
-                ventilation_intensity,
-                max,
+                max_ventilation_intensity,
+                actual_ventilation_intensity,
                 image,
               );
               break;
@@ -2779,8 +2802,8 @@ const renderSmartTop = (id) => {
             1999,
             0,
             ventilation,
-            ventilation_intensity,
-            max,
+            max_ventilation_intensity,
+            actual_ventilation_intensity,
             image,
           );
         }
@@ -2849,22 +2872,22 @@ const printf = (
   max,
   fixed,
   power,
-  intensity,
   max_intensity,
+  actual_intensity,
   image,
 ) =>
   print(
     id,
     format(value, min, max, fixed),
     power,
-    max_intensity > 0 ? intensity / max_intensity : 0,
+    max_intensity > 0 ? actual_intensity / max_intensity : 0,
     image,
   );
 
 const format = (value, min, max, fixed) =>
   typeof value === "number"
     ? Math.max(Math.min(value, max), min).toFixed(fixed)
-    : "";
+    : value || "";
 
 const isWarmFloorOn = (warm_floor = []) => {
   let on = false;
@@ -2880,7 +2903,7 @@ const maxCoolIntensity = (thermostat = []) => {
   let max = 0;
   for (const id of thermostat) {
     const { onCoolIntensity = [] } = get(id) || {};
-    max = Math.max(max, onCoolIntensity.length - 1);
+    max = Math.max(max, onCoolIntensity.length);
   }
   return max;
 };
@@ -2889,7 +2912,7 @@ const maxHeatIntensity = (thermostat = []) => {
   let max = 0;
   for (const id of thermostat) {
     const { onHeatIntensity = [] } = get(id) || {};
-    max = Math.max(max, onHeatIntensity.length - 1);
+    max = Math.max(max, onHeatIntensity.length);
   }
   return max;
 };
@@ -2898,7 +2921,7 @@ const maxVentilationIntensity = (co2_stat = []) => {
   let max = 0;
   for (const id of co2_stat) {
     const { onVentilationIntensity = [] } = get(id) || {};
-    max = Math.max(max, onVentilationIntensity.length - 1);
+    max = Math.max(max, onVentilationIntensity.length);
   }
   return max;
 };
