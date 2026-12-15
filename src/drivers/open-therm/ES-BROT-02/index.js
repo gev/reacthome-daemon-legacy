@@ -75,11 +75,11 @@ module.exports.run = (action) => {
       break;
     }
     case ACTION_START_HEAT: {
-      set(id, { coolantHeat: true, synced: false })
+      set(id, { coolantHeat: true, value: true, synced: false })
       break;
     }
     case ACTION_STOP_HEAT: {
-      set(id, { coolantHeat: false, synced: false })
+      set(id, { coolantHeat: false, value: false, synced: false })
       break;
     }
   }
