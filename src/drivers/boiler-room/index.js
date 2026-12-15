@@ -204,7 +204,9 @@ const loop = (id) => {
           : null;
       const activeBoiler =
         cascadeEnabled && isNumber(switchDays)
-          ? Math.floor(Date.now() / (switchDays * 24 * 60 * 60 * 1000)) % 2
+          ? (defaultBoiler +
+              Math.floor(Date.now() / (switchDays * 24 * 60 * 60 * 1000))) %
+            2
           : defaultBoiler;
 
       const activeDiff = getBoilerDiff(dev, activeBoiler);
