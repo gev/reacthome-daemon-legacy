@@ -121,8 +121,6 @@ const getBoilerDiff = (dev, boilerNumber) => {
 
 const loop = (id) => {
   let prevStageIndex;
-  let prevBoiler1Running = false;
-  let prevBoiler2Running = false;
   let prevBoosterOn = false;
   let prevBoilerDefault;
   let boilerDefaultSetAt;
@@ -260,15 +258,17 @@ const loop = (id) => {
       const boiler1Running = activeBoiler === 0 || boosterOn;
       const boiler2Running = activeBoiler === 1 || boosterOn;
 
-      const boiler1TurnOff = prevBoiler1Running && !boiler1Running;
-      const boiler2TurnOff = prevBoiler2Running && !boiler2Running;
-      const boiler1TurnOn = !prevBoiler1Running && boiler1Running;
-      const boiler2TurnOn = !prevBoiler2Running && boiler2Running;
+      if (boiler1Running) {
+        runScript(dev[BOILER_TURN_ON_1]);
+      } else {
+        runScript(dev[BOILER_TURN_OFF_1]);
+      }
 
-      if (boiler1TurnOff) runScript(dev[BOILER_TURN_OFF_1]);
-      if (boiler2TurnOff) runScript(dev[BOILER_TURN_OFF_2]);
-      if (boiler1TurnOn) runScript(dev[BOILER_TURN_ON_1]);
-      if (boiler2TurnOn) runScript(dev[BOILER_TURN_ON_2]);
+      if (boiler2Running) {
+        runScript(dev[BOILER_TURN_ON_2]);
+      } else {
+        runScript(dev[BOILER_TURN_OFF_2]);
+      }
 
       set(id, {
         boilerActiveBoiler: activeBoiler,
@@ -378,8 +378,6 @@ const loop = (id) => {
       console.error(e);
     }
     prevStageIndex = stageIndex;
-    prevBoiler1Running = boiler1Running;
-    prevBoiler2Running = boiler2Running;
     prevBoosterOn = boosterOn;
     instance.set(id, setTimeout(fn, TIMEOUT));
   };
