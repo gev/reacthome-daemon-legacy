@@ -123,6 +123,8 @@ const loop = (id) => {
   let prevStageIndex;
   let prevBoosterOn = false;
   let prevBoilerDefault;
+  let prevSwitchDays;
+  let prevCascadeEnabled;
   let boilerDefaultSetAt;
   const fn = async () => {
     const dev = get(id);
@@ -208,6 +210,17 @@ const loop = (id) => {
         : isNumber(dev[BOILER_CASCADE_DAYS])
           ? dev[BOILER_CASCADE_DAYS]
           : null;
+
+      if (
+        prevCascadeEnabled === undefined ||
+        cascadeEnabled !== prevCascadeEnabled ||
+        switchDays !== prevSwitchDays
+      ) {
+        boilerDefaultSetAt = Date.now();
+        set(id, { [BOILER_DEFAULT_SET_AT]: boilerDefaultSetAt });
+        prevCascadeEnabled = cascadeEnabled;
+        prevSwitchDays = switchDays;
+      }
 
       let activeBoiler;
       if (cascadeEnabled && isNumber(switchDays)) {
