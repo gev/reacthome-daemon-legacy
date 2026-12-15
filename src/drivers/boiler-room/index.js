@@ -374,11 +374,12 @@ const loop = (id) => {
             : dev[DHW_ON_STOP_HEAT_RECIRCULATION],
         );
       }
+
+      prevStageIndex = stageIndex;
+      prevBoosterOn = boosterOn;
     } catch (e) {
       console.error(e);
     }
-    prevStageIndex = stageIndex;
-    prevBoosterOn = boosterOn;
     instance.set(id, setTimeout(fn, TIMEOUT));
   };
   return fn;
