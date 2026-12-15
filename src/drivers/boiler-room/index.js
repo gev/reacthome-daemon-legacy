@@ -201,34 +201,45 @@ const loop = (id) => {
       if (prevBoilerDefault === undefined) {
         prevBoilerDefault = currentBoilerDefault;
         boilerDefaultSetAt = dev[BOILER_DEFAULT_SET_AT] || Date.now();
-      } else if (currentBoilerDefault !== prevBoilerDefault) {
-        boilerDefaultSetAt = Date.now();
-        set(id, { [BOILER_DEFAULT_SET_AT]: boilerDefaultSetAt });
-        prevBoilerDefault = currentBoilerDefault;
       }
-      const defaultBoiler = currentBoilerDefault;
 
       const switchDays = isNumber(dev[BOILER_DEFAULT_SWITCH_DAYS])
         ? dev[BOILER_DEFAULT_SWITCH_DAYS]
         : isNumber(dev[BOILER_CASCADE_DAYS])
           ? dev[BOILER_CASCADE_DAYS]
           : null;
-      const activeBoiler =
-        cascadeEnabled && isNumber(switchDays)
-          ? (defaultBoiler +
+
+      let activeBoiler;
+      if (cascadeEnabled && isNumber(switchDays)) {
+        if (currentBoilerDefault !== prevBoilerDefault) {
+          // manual default change in studio
+          activeBoiler = currentBoilerDefault;
+        } else {
+          activeBoiler =
+            (currentBoilerDefault +
               Math.floor(
                 (Date.now() - boilerDefaultSetAt) /
                   (switchDays * 24 * 60 * 60 * 1000),
               )) %
-            2
-          : defaultBoiler;
+            2;
+        }
+      } else {
+        activeBoiler = currentBoilerDefault;
+      }
 
       if (cascadeEnabled && activeBoiler !== currentBoilerDefault) {
+        // automatic cascade switch: sync default and reset timer
+        boilerDefaultSetAt = Date.now();
         set(id, {
           [BOILER_DEFAULT]: activeBoiler,
           [BOILER_DEFAULT_SET_AT]: boilerDefaultSetAt,
         });
         prevBoilerDefault = activeBoiler;
+      } else if (currentBoilerDefault !== prevBoilerDefault) {
+        // manual default change: reset timer from new default
+        boilerDefaultSetAt = Date.now();
+        set(id, { [BOILER_DEFAULT_SET_AT]: boilerDefaultSetAt });
+        prevBoilerDefault = currentBoilerDefault;
       }
 
       const activeDiff = getBoilerDiff(dev, activeBoiler);
