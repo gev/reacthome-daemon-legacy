@@ -25,6 +25,7 @@ module.exports.BOILER_DIFF_TEMP_START_BOOST = "boilerDiffTempStartBoost";
 module.exports.BOILER_DIFF_TEMP_STOP_BOOST = "boilerDiffTempStopBoost";
 module.exports.BOILER_CASCADE_ENABLED = "boilerCascadeEnabled";
 module.exports.BOILER_DEFAULT = "boilerDefault";
+module.exports.BOILER_DEFAULT_SET_AT = "boilerDefaultSetAt";
 module.exports.BOILER_TURN_ON_1 = "boilerTurnOn1";
 module.exports.BOILER_TURN_OFF_1 = "boilerTurnOff1";
 module.exports.BOILER_TURN_ON_2 = "boilerTurnOn2";

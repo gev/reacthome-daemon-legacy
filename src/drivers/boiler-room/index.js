@@ -24,6 +24,7 @@ const {
   BOILER_DIFF_TEMP_STOP_BOOST,
   BOILER_CASCADE_ENABLED,
   BOILER_DEFAULT,
+  BOILER_DEFAULT_SET_AT,
   BOILER_TURN_ON_1,
   BOILER_TURN_OFF_1,
   BOILER_TURN_ON_2,
@@ -123,6 +124,8 @@ const loop = (id) => {
   let prevBoiler1Running = false;
   let prevBoiler2Running = false;
   let prevBoosterOn = false;
+  let prevBoilerDefault;
+  let boilerDefaultSetAt;
   const fn = async () => {
     const dev = get(id);
     if (!dev) {
@@ -194,9 +197,19 @@ const loop = (id) => {
 
       // boiler cascade: one active boiler, optional boost by inlet/outlet diff
       const cascadeEnabled = dev[BOILER_CASCADE_ENABLED] === true;
-      const defaultBoiler = isNumber(dev[BOILER_DEFAULT])
+      const currentBoilerDefault = isNumber(dev[BOILER_DEFAULT])
         ? dev[BOILER_DEFAULT]
         : 0;
+      if (prevBoilerDefault === undefined) {
+        prevBoilerDefault = currentBoilerDefault;
+        boilerDefaultSetAt = dev[BOILER_DEFAULT_SET_AT] || Date.now();
+      } else if (currentBoilerDefault !== prevBoilerDefault) {
+        boilerDefaultSetAt = Date.now();
+        set(id, { [BOILER_DEFAULT_SET_AT]: boilerDefaultSetAt });
+        prevBoilerDefault = currentBoilerDefault;
+      }
+      const defaultBoiler = currentBoilerDefault;
+
       const switchDays = isNumber(dev[BOILER_DEFAULT_SWITCH_DAYS])
         ? dev[BOILER_DEFAULT_SWITCH_DAYS]
         : isNumber(dev[BOILER_CASCADE_DAYS])
@@ -205,9 +218,20 @@ const loop = (id) => {
       const activeBoiler =
         cascadeEnabled && isNumber(switchDays)
           ? (defaultBoiler +
-              Math.floor(Date.now() / (switchDays * 24 * 60 * 60 * 1000))) %
+              Math.floor(
+                (Date.now() - boilerDefaultSetAt) /
+                  (switchDays * 24 * 60 * 60 * 1000),
+              )) %
             2
           : defaultBoiler;
+
+      if (cascadeEnabled && activeBoiler !== currentBoilerDefault) {
+        set(id, {
+          [BOILER_DEFAULT]: activeBoiler,
+          [BOILER_DEFAULT_SET_AT]: boilerDefaultSetAt,
+        });
+        prevBoilerDefault = activeBoiler;
+      }
 
       const activeDiff = getBoilerDiff(dev, activeBoiler);
       const startBoost = isNumber(dev[BOILER_DIFF_TEMP_START_BOOST])
