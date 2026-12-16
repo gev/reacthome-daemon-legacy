@@ -33,6 +33,7 @@ const {
   ACTION_CLOCK_START,
   ACTION_CLOCK_STOP,
   ACTION_CLOCK_TEST,
+  ACTION_TEMPERATURE_TEST,
   ACTION_NIGHT_TEST,
   ACTION_DAY_TEST,
   ACTION_DOPPLER_HANDLE,
@@ -2841,6 +2842,42 @@ const run = (action) => {
           if (script) {
             run({ type: ACTION_SCRIPT_RUN, id: script });
           }
+        }
+        break;
+      }
+      case ACTION_TEMPERATURE_TEST: {
+        const { id, temperature, onTrue, onFalse, operator } = action;
+        const { temperature: value } = get(id) || {};
+        if (typeof value !== "number") break;
+        let script;
+        switch (operator) {
+          case OPERATOR_LT: {
+            script = value < temperature ? onTrue : onFalse;
+            break;
+          }
+          case OPERATOR_LE: {
+            script = value <= temperature ? onTrue : onFalse;
+            break;
+          }
+          case OPERATOR_EQ: {
+            script = value === temperature ? onTrue : onFalse;
+            break;
+          }
+          case OPERATOR_NE: {
+            script = value !== temperature ? onTrue : onFalse;
+            break;
+          }
+          case OPERATOR_GE: {
+            script = value >= temperature ? onTrue : onFalse;
+            break;
+          }
+          case OPERATOR_GT: {
+            script = value > temperature ? onTrue : onFalse;
+            break;
+          }
+        }
+        if (script) {
+          run({ type: ACTION_SCRIPT_RUN, id: script });
         }
         break;
       }
