@@ -2533,11 +2533,11 @@ const run = (action) => {
             const { thermostat = [] } = dev;
             for (const t of thermostat) {
               set(t, { setpoint });
-              run({
-                ...get(t),
-                type: ACTION_THERMOSTAT_HANDLE,
-                id: t
-              });
+              // run({
+              //   ...get(t),
+              //   type: ACTION_THERMOSTAT_HANDLE,
+              //   id: t
+              // });
             }
             set(id, { setpoint });
           } else if (
@@ -2557,11 +2557,11 @@ const run = (action) => {
           } else {
             if (setpoint > 40) setpoint = 40;
             set(id, { setpoint });
-            run({
-              ...get(id),
-              type: ACTION_THERMOSTAT_HANDLE,
-              id
-            });
+            // run({
+            //   ...get(id),
+            //   type: ACTION_THERMOSTAT_HANDLE,
+            //   id
+            // });
           }
         } else if (isHumidity) {
           if (setpoint < 10) setpoint = 10;
@@ -2570,19 +2570,19 @@ const run = (action) => {
             const { hygrostat = [] } = dev;
             for (const t of hygrostat) {
               set(t, { setpoint });
-              run({
-                ...get(t),
-                type: ACTION_HYGROSTAT_HANDLE,
-                id: t
-              });
+              // run({
+              //   ...get(t),
+              //   type: ACTION_HYGROSTAT_HANDLE,
+              //   id: t
+              // });
             }
           } else {
             set(id, { setpoint });
-            run({
-              ...get(id),
-              type: ACTION_HYGROSTAT_HANDLE,
-              id
-            });
+            // run({
+            //   ...get(id),
+            //   type: ACTION_HYGROSTAT_HANDLE,
+            //   id
+            // });
           }
         } else if (isCo2) {
           if (setpoint < 200) setpoint = 200;
@@ -2591,19 +2591,19 @@ const run = (action) => {
             const { co2_stat = [] } = dev;
             for (const t of co2_stat) {
               set(t, { setpoint });
-              run({
-                ...get(t),
-                type: ACTION_CO2_STAT_HANDLE,
-                id: t
-              });
+              // run({
+              //   ...get(t),
+              //   type: ACTION_CO2_STAT_HANDLE,
+              //   id: t
+              // });
             }
           } else {
             set(id, { setpoint });
-            run({
-              ...get(id),
-              type: ACTION_CO2_STAT_HANDLE,
-              id
-            });
+            // run({
+            //   ...get(id),
+            //   type: ACTION_CO2_STAT_HANDLE,
+            //   id
+            // });
           }
         }
         break;
