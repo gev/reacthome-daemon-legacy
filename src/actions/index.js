@@ -10,7 +10,6 @@ const {
 } = require("./create");
 const { online, offline } = require("./status");
 const { initialize, initialized } = require("./init");
-const { count, count_on, count_off } = require("./count");
 
 module.exports = {
   get,
@@ -25,7 +24,4 @@ module.exports = {
   offline,
   initialize,
   initialized,
-  count,
-  count_on,
-  count_off,
 };

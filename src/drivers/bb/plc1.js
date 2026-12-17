@@ -1,5 +1,5 @@
 
-const { get, set, count_on, count_off } = require('../../actions');
+const { get, set } = require('../../actions');
 const service = require('../../controllers/service');
 const { DI, DO, ACTION_SCRIPT_RUN } = require('../../constants');
 const Master = require('./master');
@@ -68,7 +68,7 @@ module.exports = class {
     for (let i = 0; i < DO_N; i++)
       try {
         const channel = this.channelDO(i);
-        const { bind, value, onOn, onOff } = get(channel) || {};
+        const { value, onOn, onOff } = get(channel) || {};
         const t = i < 3 ? 1 : 0;
         const f = 1 - t;
         let v;
@@ -87,11 +87,6 @@ module.exports = class {
             v = data.readUInt16BE(i * 2) ? t : f;
         }
         set(channel, { value: v });
-        if (v) {
-          count_on(bind);
-        } else {
-          count_off(bind);
-        }
         if (v !== value) {
           const script = v === 1 ? onOn : onOff;
           if (script) {

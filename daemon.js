@@ -25,7 +25,7 @@ const {
   SCRIPT,
 } = require("./src/constants");
 const { state, device, service, cpu, weather } = require("./src/controllers");
-const { get, set, count } = require("./src/actions");
+const { get, set } = require("./src/actions");
 const discovery = require("./src/discovery");
 const drivers = require("./src/drivers");
 const assets = require("./src/assets");
@@ -43,7 +43,6 @@ const start = (id) => {
   set(id, { type: DAEMON });
   const { project } = get(id) || {};
   if (project) {
-    count(project);
     const { timer = [], schedule = [], shell = [] } = get(project) || {};
     for (const id of schedule) {
       const { script, state, schedule } = get(id) || {};
