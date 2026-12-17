@@ -140,8 +140,6 @@ const {
   get,
   set,
   add,
-  count_on,
-  count_off,
   offline,
   online,
   updateFirmware,
@@ -164,7 +162,6 @@ const { getFirmwareChunk } = require("../firmwares");
 
 const onDI = [onOff, onOn, onHold, onClick];
 const onDO = [onOff, onOn];
-const count = [count_off, count_on];
 
 let last_ip = IP_ADDRESS_POOL_START;
 
@@ -218,7 +215,6 @@ module.exports.manage = () => {
             //       if (script) {
             //         run({ type: ACTION_SCRIPT_RUN, id: script });
             //       }
-            //       count[value](bind);
             //     }
             //   }
             // }
@@ -334,6 +330,9 @@ module.exports.manage = () => {
           const gid = `${id}/${GROUP}/${((index - 1) >> 1) + 1}`;
           const group = get(gid);
           set(cid, { value });
+          if (channel.bind) {
+            set(channel.bind, { value: !!value });
+          }
           if (data.length === 13) {
             const timeout = data.readUInt32LE(9);
             set(cid, { timeout });
@@ -358,7 +357,6 @@ module.exports.manage = () => {
             //       if (script) {
             //         run({ type: ACTION_SCRIPT_RUN, id: script });
             //       }
-            //       count[value](bind);
             //     }
             //   }
           }
@@ -928,7 +926,6 @@ module.exports.manage = () => {
               //       if (script) {
               //         run({ type: ACTION_SCRIPT_RUN, id: script });
               //       }
-              //       count[v](bind);
               //     }
               //   }
               // }
@@ -958,7 +955,6 @@ module.exports.manage = () => {
               //       if (script) {
               //         run({ type: ACTION_SCRIPT_RUN, id: script });
               //       }
-              //       count[v](bind);
               //     }
               //   }
               // }
@@ -1012,7 +1008,6 @@ module.exports.manage = () => {
               //       if (script) {
               //         run({ type: ACTION_SCRIPT_RUN, id: script });
               //       }
-              //       count[v](bind);
               //     }
               //   }
               // }
